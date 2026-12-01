@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block titulo %}Agendar cita - MARCARAUTO{% endblock %}
+
+{% block contenido %}
+<div class="mk-titulo-seccion">
+  <div>
+    <h1>Agendar cita</h1>
+    <div class="mk-subtitulo">Complete el formulario para reservar el ingreso de su vehiculo al taller.</div>
+  </div>
+</div>
+
+{% if datos.nombre %}
+<div class="alert alert-info mk-animar" data-mk-auto-ocultar="true">
+  <i class="bi bi-lightning-charge-fill"></i>
+  Completamos sus datos automaticamente con la informacion de su ultima visita. Puede editarlos si algo cambio.
+</div>
+{% endif %}
+
+<div class="alert alert-secondary mk-animar">
+  <i class="bi bi-clock-history"></i> Horario de atencion: {{ horario or "Lunes a Viernes 8:30am-5:30pm, Sabados 8:30am-3:30pm. Domingos cerrado." }}
+</div>
+
+<div class="mk-form-card">
+  <form id="mk-form-cita" method="POST" action="{{ url_for('cliente.citas') }}" data-mk-loader="true" novalidate>
+
+    <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Datos de contacto</h6>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <label for="nombre" class="form-label">Nombre</label>
+        <input type="text" class="form-control" id="nombre" name="nombre" value="{{ datos.nombre or '' }}" required>
+      </div>
+      <div class="col-md-6">
+        <label for="apellido" class="form-label">Apellido</label>
+        <input type="text" class="form-control" id="apellido" name="apellido" value="{{ datos.apellido or '' }}" required>
+      </div>
+      <div class="col-md-6">
+        <label for="telefono" class="form-label">Telefono</label>
+        <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="Ej. 593999999999"
+               pattern="^\+?[0-9]{7,15}$" value="{{ datos.telefono or '' }}" required>
+      </div>
+      <div class="col-md-6">
+        <label for="correo" class="form-label">Correo</label>
+        <input type="email" class="form-control" id="correo" name="correo" value="{{ datos.correo or '' }}" required>
+      </div>
+    </div>
+
+    <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Datos del vehiculo</h6>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <label for="marca" class="form-label">Marca</label>
+        <input type="text" class="form-control" id="marca" name="marca" value="{{ datos.marca or '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label for="modelo" class="form-label">Modelo</label>
+        <input type="text" class="form-control" id="modelo" name="modelo" value="{{ datos.modelo or '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label for="anio" class="form-label">Año</label>
+        <input type="number" class="form-control" id="anio" name="anio" min="1980" max="2100" value="{{ datos.anio or '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label for="placa" class="form-label">Placa</label>
+        <input type="text" class="form-control text-uppercase" id="placa" name="placa" value="{{ datos.placa or '' }}" required>
+      </div>
+      <div class="col-md-4">
+        <label for="kilometraje" class="form-label">Kilometraje actual</label>
+        <input type="number" class="form-control" id="kilometraje" name="kilometraje" min="0" value="{{ datos.kilometraje or '' }}" required>
+      </div>
+      <div class="col-md-8">
+        <label for="tipo_mantenimiento" class="form-label">Tipo de mantenimiento</label>
+        <select class="form-select" id="tipo_mantenimiento" name="tipo_mantenimiento" required>
+          <option value="" disabled {{ 'selected' if not datos.tipo_mantenimiento }}>Seleccione una opcion...</option>
+          <option value="{{ TIPO_MANTENIMIENTO_POR_KM }}" {{ 'selected' if datos.tipo_mantenimiento == TIPO_MANTENIMIENTO_POR_KM }}>
+            {{ TIPO_MANTENIMIENTO_POR_KM }} (chequeo periodico completo)
+          </option>
+          {% set opciones = ["Cambio de aceite y filtros", "Revision de frenos", "Alineacion y balanceo",
+                              "Revision general", "Diagnostico de fallas", "Otro"] %}
+          {% for opcion in opciones %}
+            <option value="{{ opcion }}" {{ 'selected' if datos.tipo_mantenimiento == opcion }}>{{ opcion }}</option>
+          {% endfor %}
+        </select>
+        <div class="form-text">
+          Elija <strong>"{{ TIPO_MANTENIMIENTO_POR_KM }}"</strong> si viene por su chequeo periodico
+          (usaremos su kilometraje para saber que trabajos le corresponden). Si necesita un
+          servicio puntual (por ejemplo, solo una alineacion), selecciónelo directamente.
+        </div>
+      </div>
+    </div>
+
+    <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Fecha y hora</h6>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <label for="fecha" class="form-label">Fecha</label>
+        <input type="date" class="form-control" id="fecha" name="fecha" value="{{ datos.fecha or '' }}"
+               min="{{ hoy }}" required>
+        <div id="mk-aviso-domingo" class="form-text text-danger d-none">
+          Los domingos el taller permanece cerrado. Elija otro dia.
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label for="hora" class="form-label">Hora</label>
+        <input type="time" class="form-control" id="hora" name="hora" value="{{ datos.hora or '' }}" required>
+        <div id="mk-aviso-horario" class="form-text text-danger d-none">
+          Esa hora esta fuera del horario de atencion para el dia seleccionado.
+        </div>
+      </div>
+      <div class="col-12">
+        <label for="observaciones" class="form-label">Observaciones</label>
+        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"
+                  placeholder="Cuentenos algun detalle adicional sobre su vehiculo...">{{ datos.observaciones or '' }}</textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-mk-rojo">
+      <i class="bi bi-calendar-check"></i> Registrar cita
+    </button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+  // Validacion en el navegador del horario de atencion del taller.
+  // La validacion real (que no se puede evadir) esta en el servidor:
+  // ver services/validaciones_service.py y controllers/cliente_controller.py.
+  (function () {
+    var HORARIOS = {
+      1: ["08:30", "17:30"], // Lunes (getDay(): 0=Domingo,1=Lunes,...)
+      2: ["08:30", "17:30"],
+      3: ["08:30", "17:30"],
+      4: ["08:30", "17:30"],
+      5: ["08:30", "17:30"],
+      6: ["08:30", "15:30"], // Sabado
+    };
+
+    var inputFecha = document.getElementById("fecha");
+    var inputHora = document.getElementById("hora");
+    var avisoDomingo = document.getElementById("mk-aviso-domingo");
+    var avisoHorario = document.getElementById("mk-aviso-horario");
+    var form = document.getElementById("mk-form-cita");
+
+    if (!inputFecha || !inputHora || !form) return;
+
+    function validar() {
+      var esValido = true;
+      avisoDomingo.classList.add("d-none");
+      avisoHorario.classList.add("d-none");
+      inputHora.disabled = false;
+
+      if (!inputFecha.value) return true;
+
+      var fecha = new Date(inputFecha.value + "T00:00:00");
+      var diaSemana = fecha.getDay();
+      var horario = HORARIOS[diaSemana];
+
+      if (!horario) {
+        avisoDomingo.classList.remove("d-none");
+        esValido = false;
+        return esValido;
+      }
+
+      if (inputHora.value && (inputHora.value < horario[0] || inputHora.value > horario[1])) {
+        avisoHorario.classList.remove("d-none");
+        esValido = false;
+      }
+
+      return esValido;
+    }
+
+    inputFecha.addEventListener("change", validar);
+    inputHora.addEventListener("change", validar);
+
+    form.addEventListener("submit", function (evento) {
+      if (!validar()) {
+        evento.preventDefault();
+      }
+    });
+  })();
+</script>
+{% endblock %}

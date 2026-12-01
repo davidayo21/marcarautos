@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block titulo %}Detalle del mantenimiento - MARCARAUTO{% endblock %}
+
+{% block contenido %}
+<div class="mk-titulo-seccion">
+  <div>
+    <h1>Detalle del mantenimiento</h1>
+    <div class="mk-subtitulo">{{ vehiculo.descripcion }} &middot; Cliente: {{ cliente.nombre_completo }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('mantenimiento.orden_trabajo', mantenimiento_id=mantenimiento.id) }}" target="_blank" class="btn btn-mk-outline">
+      <i class="bi bi-file-earmark-text"></i> Orden de trabajo
+    </a>
+    <a href="{{ enlace_whatsapp_actualizacion }}" target="_blank" rel="noopener" class="btn btn-whatsapp">
+      <i class="bi bi-whatsapp"></i> Enviar actualizacion por WhatsApp
+    </a>
+  </div>
+</div>
+
+{% set paso_actual = 'seguimiento' %}
+{% include "_pasos_mantenimiento.html" with context %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    {% if cita.tipo_mantenimiento == TIPO_MANTENIMIENTO_POR_KM %}
+    <div class="mk-card mb-4">
+      <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">
+        Trabajos correspondientes a {{ mantenimiento.kilometraje_recepcion or vehiculo.kilometraje }} km
+      </h6>
+      {% if tareas_sugeridas %}
+        <ul class="mb-0 ps-3">
+          {% for tarea in tareas_sugeridas %}
+            <li>
+              <strong>{{ tarea.tarea }}</strong>
+              {% if tarea.descripcion %}<div class="text-muted small">{{ tarea.descripcion }}</div>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">
+          <i class="bi bi-info-circle"></i> El catalogo de tareas por kilometraje aun no ha sido cargado en el sistema.
+          Registre el avance manualmente en el campo de observaciones.
+        </p>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="mk-card mb-4">
+      <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Servicio solicitado</h6>
+      <div class="fs-5 fw-bold mb-1"><i class="bi bi-tools"></i> {{ cita.tipo_mantenimiento }}</div>
+      <p class="text-muted mb-2">
+        Este vehiculo no vino por el chequeo periodico completo por kilometraje, sino por un
+        servicio puntual. Registre el trabajo realizado en observaciones.
+      </p>
+      {% set km_referencia = mantenimiento.kilometraje_recepcion or vehiculo.kilometraje %}
+      {% set tier_referencia = calcular_tier_kilometraje(km_referencia) if km_referencia else none %}
+      {% set tareas_referencia = tareas_por_kilometraje(tier_referencia) if tier_referencia else [] %}
+      {% if tareas_referencia %}
+        <a class="small" data-bs-toggle="collapse" href="#mk-plan-referencia" role="button">
+          <i class="bi bi-chevron-down"></i> Ver plan completo por kilometraje (solo como referencia)
+        </a>
+        <div class="collapse mt-2" id="mk-plan-referencia">
+          <ul class="mb-0 ps-3 text-muted small">
+            {% for tarea in tareas_referencia %}<li>{{ tarea.tarea }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="mk-form-card">
+      <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Avance del mantenimiento</h6>
+      <form method="POST" enctype="multipart/form-data" data-mk-loader="true" novalidate>
+        <div class="mb-3">
+          <label for="observaciones" class="form-label">Observaciones / avances</label>
+          <textarea class="form-control" id="observaciones" name="observaciones" rows="4"
+                    placeholder="Detalle el trabajo realizado hasta el momento...">{{ mantenimiento.observaciones_proceso or '' }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label for="fotos" class="form-label">Fotografias del proceso</label>
+          <input type="file" class="form-control" id="fotos" name="fotos" accept="image/*" multiple>
+        </div>
+
+        {% set evidencias_proceso = mantenimiento.evidencias|selectattr('etapa', 'equalto', 'proceso')|list %}
+        {% if evidencias_proceso %}
+          <div class="mk-galeria mb-3">
+            {% for evidencia in evidencias_proceso %}
+              <img src="{{ url_for('static', filename='img/uploads/' ~ evidencia.nombre_archivo) }}" alt="Evidencia del proceso">
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-mk-rojo">
+          <i class="bi bi-save"></i> Guardar avance
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="mk-card">
+      <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Datos del cliente</h6>
+      <div class="mb-2"><i class="bi bi-person"></i> {{ cliente.nombre_completo }}</div>
+      <div class="mb-2"><i class="bi bi-telephone"></i> {{ cliente.telefono }}</div>
+      <div class="mb-3"><i class="bi bi-envelope"></i> {{ cliente.correo }}</div>
+
+      <form method="POST" action="{{ url_for('mantenimiento.finalizar', mantenimiento_id=mantenimiento.id) }}"
+            data-confirm="¿Confirma que el mantenimiento ha finalizado?">
+        <button type="submit" class="btn btn-mk-rojo w-100">
+          <i class="bi bi-check2-circle"></i> Finalizar mantenimiento
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= REPUESTOS ADICIONALES ============================= -->
+<div class="mk-titulo-seccion">
+  <h2 style="font-size:1.3rem;">Repuestos adicionales</h2>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="mk-tabla-wrapper">
+      <div class="table-responsive">
+        <table class="mk-tabla">
+          <thead>
+            <tr>
+              <th>Repuesto</th>
+              <th>Cant.</th>
+              <th>Precio</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for repuesto in mantenimiento.repuestos %}
+            <tr>
+              <td>
+                {{ repuesto.nombre }}
+                {% if repuesto.observaciones %}<div class="text-muted small">{{ repuesto.observaciones }}</div>{% endif %}
+              </td>
+              <td>{{ repuesto.cantidad }}</td>
+              <td>${{ "%.2f"|format(repuesto.precio) }}</td>
+              <td>${{ "%.2f"|format(repuesto.subtotal) }}</td>
+              <td>
+                <a href="{{ url_for('mantenimiento.cotizar_repuesto', mantenimiento_id=mantenimiento.id, repuesto_id=repuesto.id) }}"
+                   target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">
+                  <i class="bi bi-whatsapp"></i> {{ 'Reenviar' if repuesto.cotizacion_enviada else 'Enviar' }} cotizacion
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">Aun no se han agregado repuestos adicionales.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="mk-form-card">
+      <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Agregar repuesto</h6>
+      <form method="POST" action="{{ url_for('mantenimiento.agregar_repuesto_ruta', mantenimiento_id=mantenimiento.id) }}"
+            data-mk-loader="true" novalidate>
+        <div class="mb-3">
+          <label for="nombre" class="form-label">Nombre del repuesto</label>
+          <input type="text" class="form-control" id="nombre" name="nombre" required>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label for="cantidad" class="form-label">Cantidad</label>
+            <input type="number" class="form-control" id="cantidad" name="cantidad" min="1" value="1" required>
+          </div>
+          <div class="col-6">
+            <label for="precio" class="form-label">Precio unitario</label>
+            <input type="number" class="form-control" id="precio" name="precio" min="0" step="0.01" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="observaciones_repuesto" class="form-label">Observaciones</label>
+          <textarea class="form-control" id="observaciones_repuesto" name="observaciones" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-mk-outline w-100">
+          <i class="bi bi-plus-circle"></i> Agregar repuesto
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

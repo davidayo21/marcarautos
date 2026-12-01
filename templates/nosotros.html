@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block titulo %}Nosotros - MARCARAUTO{% endblock %}
+
+{% block contenido %}
+<div class="{{ 'container py-4' if not session.get('usuario_id') }}">
+  <div class="mk-hero-nosotros">
+    <h1 class="mb-2">MARCAR<span class="mk-acento">AUTO</span></h1>
+    <p class="mb-0" style="max-width:640px;color:rgba(255,255,255,.75);">
+      Un taller automotriz moderno, comprometido con la calidad, la transparencia
+      y la confianza de nuestros clientes en cada mantenimiento.
+    </p>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="mk-card h-100">
+        <h5><i class="bi bi-people-fill" style="color:var(--mk-rojo);"></i> Quienes somos</h5>
+        <p class="text-muted mb-0">
+          MARCARAUTO es un taller automotriz especializado en mantenimiento preventivo
+          y correctivo, con tecnicos certificados y procesos digitales que permiten a
+          nuestros clientes dar seguimiento en tiempo real al estado de su vehiculo.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mk-card h-100">
+        <h5><i class="bi bi-bullseye" style="color:var(--mk-rojo);"></i> Nuestra mision</h5>
+        <p class="text-muted mb-0">
+          Brindar un servicio automotriz honesto, eficiente y de alta calidad, cuidando
+          cada vehiculo como si fuera propio y manteniendo una comunicacion clara con
+          cada cliente durante todo el proceso.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mk-card h-100">
+        <h5><i class="bi bi-eye-fill" style="color:var(--mk-rojo);"></i> Nuestra vision</h5>
+        <p class="text-muted mb-0">
+          Ser el taller automotriz de referencia en la region, reconocido por la
+          innovacion tecnologica aplicada al servicio automotriz y por la confianza
+          de nuestros clientes.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="mb-3">Nuestros servicios</h4>
+  <div class="row g-3 mb-4">
+    {% set servicios = [
+      ("bi-droplet-fill", "Cambio de aceite y filtros"),
+      ("bi-disc-fill", "Sistema de frenos"),
+      ("bi-battery-charging", "Sistema electrico y baterias"),
+      ("bi-arrows-angle-contract", "Alineacion y balanceo"),
+      ("bi-cpu-fill", "Diagnostico computarizado"),
+      ("bi-wrench-adjustable-circle", "Mantenimiento preventivo por kilometraje")
+    ] %}
+    {% for icono, servicio in servicios %}
+      <div class="col-md-4">
+        <div class="mk-servicio-item">
+          <i class="bi {{ icono }}"></i>
+          <div>{{ servicio }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-7">
+      <div class="mk-card h-100">
+        <h5><i class="bi bi-geo-alt-fill" style="color:var(--mk-rojo);"></i> Ubicacion</h5>
+        <p class="text-muted mb-0">
+          Av. Principal y Calle Secundaria, Ecuador.<br>
+          Horario de atencion: Lunes a Sabado, 8:00 am - 6:00 pm.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-5">
+      <div class="mk-card h-100 d-flex flex-column justify-content-center align-items-center text-center">
+        <p class="mb-3">¿Tiene alguna pregunta? Escribanos directamente.</p>
+        <a href="https://wa.me/{{ config.WHATSAPP_NUMERO_TALLER }}" target="_blank" rel="noopener" class="btn btn-whatsapp">
+          <i class="bi bi-whatsapp"></i> Contactar por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

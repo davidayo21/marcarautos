@@ -1,0 +1,17 @@
+{# ---------------------------------------------------------------
+   Indicador de pasos del flujo de mantenimiento.
+   Variables esperadas: paso_actual = 'recepcion' | 'seguimiento' | 'entrega'
+--------------------------------------------------------------- #}
+<div class="mk-pasos">
+  <div class="mk-paso {{ 'mk-paso-activo' if paso_actual == 'recepcion' else 'mk-paso-completo' }}">
+    <i class="bi bi-clipboard-check"></i> 1. Recepcion
+  </div>
+  <i class="bi bi-arrow-right mk-paso-flecha"></i>
+  <div class="mk-paso {{ 'mk-paso-activo' if paso_actual == 'seguimiento' else ('mk-paso-completo' if paso_actual == 'entrega' else '') }}">
+    <i class="bi bi-tools"></i> 2. Detalle del mantenimiento
+  </div>
+  <i class="bi bi-arrow-right mk-paso-flecha"></i>
+  <div class="mk-paso {{ 'mk-paso-activo' if paso_actual == 'entrega' else '' }}">
+    <i class="bi bi-box-seam"></i> 3. Entrega
+  </div>
+</div>

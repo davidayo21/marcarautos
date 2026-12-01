@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Pagina no encontrada - MARCARAUTO{% endblock %}
+{% block contenido %}
+<div class="mk-error-pagina">
+  <h1>404</h1>
+  <p class="mb-4">La pagina que busca no existe.</p>
+  <a href="{{ url_for('general.index') }}" class="btn btn-mk-rojo">Volver al inicio</a>
+</div>
+{% endblock %}

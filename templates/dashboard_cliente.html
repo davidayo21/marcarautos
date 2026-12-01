@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titulo %}Dashboard - MARCARAUTO{% endblock %}
+
+{% block contenido %}
+<div class="mk-titulo-seccion">
+  <div>
+    <h1>Bienvenido, {{ cliente.nombre if cliente else session.get('username') }}</h1>
+    <div class="mk-subtitulo">Este es el resumen de su vehiculo en MARCARAUTO.</div>
+  </div>
+  <a href="{{ url_for('cliente.contactar') }}" target="_blank" rel="noopener" class="btn btn-whatsapp">
+    <i class="bi bi-whatsapp"></i> Contactar asesor
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="mk-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;letter-spacing:.5px;">Vehiculo registrado</h6>
+        <i class="bi bi-car-front-fill" style="color:var(--mk-rojo);font-size:1.3rem;"></i>
+      </div>
+      {% if vehiculo %}
+        <div class="fw-bold fs-5">{{ vehiculo.marca }} {{ vehiculo.modelo }} {{ vehiculo.anio }}</div>
+        <div class="text-muted">Placa: {{ vehiculo.placa }}</div>
+        <div class="text-muted">Kilometraje: {{ "{:,}".format(vehiculo.kilometraje) }} km</div>
+      {% else %}
+        <p class="text-muted mb-0">Aun no tiene un vehiculo registrado. Agende su primera cita para registrarlo.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="mk-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;letter-spacing:.5px;">Proxima cita</h6>
+        <i class="bi bi-calendar-event-fill" style="color:var(--mk-rojo);font-size:1.3rem;"></i>
+      </div>
+      {% if proxima_cita %}
+        <div class="fw-bold fs-5">{{ proxima_cita.fecha.strftime('%d/%m/%Y') }} - {{ proxima_cita.hora }}</div>
+        <div class="text-muted">{{ proxima_cita.tipo_mantenimiento }}</div>
+        <span class="mk-badge mk-badge-{{ proxima_cita.estado|lower|replace(' ', '-') }} mt-2 d-inline-block">{{ proxima_cita.estado }}</span>
+      {% else %}
+        <p class="text-muted mb-0">No tiene citas proximas agendadas.</p>
+        <a href="{{ url_for('cliente.citas') }}" class="btn btn-mk-outline btn-sm mt-2">Agendar cita</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="mk-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;letter-spacing:.5px;">Estado del mantenimiento</h6>
+        <i class="bi bi-tools" style="color:var(--mk-rojo);font-size:1.3rem;"></i>
+      </div>
+      {% if ultimo_mantenimiento %}
+        <span class="mk-badge mk-badge-{{ ultimo_mantenimiento.estado|lower|replace(' ', '-') }}">{{ ultimo_mantenimiento.estado }}</span>
+        <div class="text-muted mt-2">
+          {% if ultimo_mantenimiento.kilometraje_recepcion %}
+            Recibido a los {{ "{:,}".format(ultimo_mantenimiento.kilometraje_recepcion) }} km
+          {% else %}
+            Sin informacion de recepcion aun.
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">Su vehiculo no tiene mantenimientos en proceso.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="mk-card mk-card-oscura">
+  <div class="row align-items-center g-3">
+    <div class="col-md-8">
+      <h5 class="mb-1"><i class="bi bi-headset"></i> ¿Necesita ayuda con su vehiculo?</h5>
+      <p class="mk-texto-secundario mb-0">Escriba directamente a su asesor de servicio por WhatsApp y le responderemos a la brevedad.</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <a href="{{ url_for('cliente.contactar') }}" target="_blank" rel="noopener" class="btn btn-whatsapp">
+        <i class="bi bi-whatsapp"></i> Contactar asesor
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

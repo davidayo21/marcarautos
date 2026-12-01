@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso no autorizado - MARCARAUTO{% endblock %}
+{% block contenido %}
+<div class="mk-error-pagina">
+  <h1>403</h1>
+  <p class="mb-4">No tiene permisos para acceder a esta seccion.</p>
+  <a href="{{ url_for('general.index') }}" class="btn btn-mk-rojo">Volver al inicio</a>
+</div>
+{% endblock %}

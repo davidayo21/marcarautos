@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block titulo %}Orden de trabajo #{{ mantenimiento.id }} - MARCARAUTO{% endblock %}
+
+{% block contenido %}
+<div class="mk-titulo-seccion no-imprimir">
+  <div>
+    <h1>Orden de trabajo #{{ mantenimiento.id }}</h1>
+    <div class="mk-subtitulo">{{ vehiculo.descripcion }} &middot; Cliente: {{ cliente.nombre_completo }}</div>
+  </div>
+  <button type="button" class="btn btn-mk-rojo" onclick="window.print()">
+    <i class="bi bi-printer-fill"></i> Imprimir
+  </button>
+</div>
+
+<div class="mk-orden-trabajo">
+  <div class="mk-orden-header">
+    <div class="d-flex align-items-center gap-2">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="MARCARAUTO" width="52" height="52" class="rounded-circle">
+      <div>
+        <div class="mk-orden-marca">MARCARAUTO</div>
+        <div class="text-muted small">Diagnostico Automotriz</div>
+      </div>
+    </div>
+    <div class="text-end">
+      <div class="fw-bold">Orden de trabajo</div>
+      <div class="text-muted">N° {{ mantenimiento.id }}</div>
+      <div class="text-muted small">
+        {{ mantenimiento.fecha_recepcion.strftime('%d/%m/%Y') if mantenimiento.fecha_recepcion else cita.fecha.strftime('%d/%m/%Y') }}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <div class="mk-orden-bloque">
+        <div class="mk-orden-etiqueta">Cliente</div>
+        <div>{{ cliente.nombre_completo }}</div>
+        <div class="text-muted small">{{ cliente.telefono }} &middot; {{ cliente.correo }}</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mk-orden-bloque">
+        <div class="mk-orden-etiqueta">Vehiculo</div>
+        <div>{{ vehiculo.marca }} {{ vehiculo.modelo }} {{ vehiculo.anio }}</div>
+        <div class="text-muted small">
+          Placa {{ vehiculo.placa }} &middot;
+          {{ "{:,}".format(mantenimiento.kilometraje_recepcion) if mantenimiento.kilometraje_recepcion else "{:,}".format(vehiculo.kilometraje) }} km
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <div class="mk-orden-bloque">
+        <div class="mk-orden-etiqueta">Tipo de mantenimiento solicitado</div>
+        <div>{{ cita.tipo_mantenimiento }}</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mk-orden-bloque">
+        <div class="mk-orden-etiqueta">Estado</div>
+        <span class="mk-badge mk-badge-{{ mantenimiento.estado|lower|replace(' ', '-') }}">{{ mantenimiento.estado }}</span>
+      </div>
+    </div>
+  </div>
+
+  {% if mantenimiento.observaciones_recepcion %}
+  <div class="mk-orden-bloque mb-3">
+    <div class="mk-orden-etiqueta">Observaciones de recepcion</div>
+    <div>{{ mantenimiento.observaciones_recepcion }}</div>
+  </div>
+  {% endif %}
+
+  {% if es_mantenimiento_km %}
+    <div class="mk-orden-etiqueta mb-2">Trabajos a realizar {% if tier_kilometraje %}(plan de {{ "{:,}".format(tier_kilometraje) }} km){% endif %}</div>
+
+    {% if tareas_obligatorias or tareas_sugeridas %}
+      <table class="mk-tabla mk-orden-tabla mb-3">
+        <thead>
+          <tr>
+            <th style="width:40px;"></th>
+            <th>Tarea</th>
+            <th>Categoria</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tarea in tareas_obligatorias %}
+          <tr>
+            <td class="text-center">☐</td>
+            <td>{{ tarea.tarea }}</td>
+            <td><span class="mk-badge mk-badge-finalizado">Obligatorio</span></td>
+          </tr>
+          {% endfor %}
+          {% for tarea in tareas_sugeridas %}
+          <tr>
+            <td class="text-center">☐</td>
+            <td>{{ tarea.tarea }}</td>
+            <td><span class="mk-badge mk-badge-pendiente">Sugerido</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-muted mb-3">El catalogo de tareas para este kilometraje aun no ha sido cargado en el sistema.</p>
+    {% endif %}
+  {% else %}
+    <div class="mk-orden-etiqueta mb-2">Trabajo a realizar</div>
+    <p class="mb-3">
+      <i class="bi bi-tools"></i> <strong>{{ cita.tipo_mantenimiento }}</strong>
+      <span class="text-muted d-block small">Servicio puntual solicitado por el cliente (no corresponde al plan completo por kilometraje).</span>
+    </p>
+  {% endif %}
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <div class="mk-orden-bloque">
+        <div class="mk-orden-etiqueta">Cotizacion de referencia (segun segmento de vehiculo)</div>
+        {% if segmento %}
+          <div class="fs-5 fw-bold">${{ "%.2f"|format(segmento.precio_desde) }} + IVA</div>
+          <div class="text-muted small">Segmento {{ segmento.nombre }} &middot; incluye repuestos, mano de obra e insumos del plan basico</div>
+        {% elif es_mantenimiento_km %}
+          <div class="text-muted">No se reconoce el segmento de este vehiculo; confirmar precio con el asesor.</div>
+        {% else %}
+          <div class="text-muted">
+            El tarifario disponible corresponde al plan de mantenimiento periodico completo,
+            no a este servicio puntual. Confirmar precio con el asesor.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mk-orden-bloque">
+        <div class="mk-orden-etiqueta">Repuestos adicionales cotizados</div>
+        {% if mantenimiento.repuestos %}
+          <ul class="mb-1 ps-3">
+            {% for repuesto in mantenimiento.repuestos %}
+              <li>{{ repuesto.nombre }} x{{ repuesto.cantidad }} - ${{ "%.2f"|format(repuesto.subtotal) }}</li>
+            {% endfor %}
+          </ul>
+          <div class="fw-bold">Subtotal repuestos: ${{ "%.2f"|format(total_repuestos) }}</div>
+        {% else %}
+          <div class="text-muted">Ninguno registrado.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="mk-orden-firmas row g-3 mt-4 no-imprimir-borde">
+    <div class="col-6 text-center">
+      <div class="mk-orden-linea-firma"></div>
+      <div class="text-muted small">Firma tecnico responsable</div>
+    </div>
+    <div class="col-6 text-center">
+      <div class="mk-orden-linea-firma"></div>
+      <div class="text-muted small">Firma cliente (al recibir)</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

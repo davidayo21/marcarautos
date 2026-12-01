@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block titulo %}Recepcion del vehiculo - MARCARAUTO{% endblock %}
+
+{% block contenido %}
+<div class="mk-titulo-seccion">
+  <div>
+    <h1>Recepcion del vehiculo</h1>
+    <div class="mk-subtitulo">{{ vehiculo.descripcion }} &middot; Cliente: {{ cliente.nombre_completo }}</div>
+  </div>
+  <a href="{{ url_for('mantenimiento.orden_trabajo', mantenimiento_id=mantenimiento.id) }}" target="_blank" class="btn btn-mk-outline">
+    <i class="bi bi-file-earmark-text"></i> Orden de trabajo
+  </a>
+</div>
+
+{% set paso_actual = 'recepcion' %}
+{% include "_pasos_mantenimiento.html" with context %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="mk-form-card">
+      <form method="POST" enctype="multipart/form-data" data-mk-loader="true" novalidate>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="fecha" class="form-label">Fecha</label>
+            <input type="date" class="form-control" id="fecha" name="fecha"
+                   value="{{ mantenimiento.fecha_recepcion.isoformat() if mantenimiento.fecha_recepcion else '' }}" required>
+          </div>
+          <div class="col-md-6">
+            <label for="hora" class="form-label">Hora</label>
+            <input type="time" class="form-control" id="hora" name="hora"
+                   value="{{ mantenimiento.hora_recepcion or '' }}" required>
+          </div>
+          <div class="col-md-6">
+            <label for="kilometraje" class="form-label">Kilometraje</label>
+            <input type="number" class="form-control" id="kilometraje" name="kilometraje" min="0"
+                   value="{{ mantenimiento.kilometraje_recepcion or vehiculo.kilometraje }}" required>
+          </div>
+          <div class="col-12">
+            <label for="observaciones" class="form-label">Observaciones</label>
+            <textarea class="form-control" id="observaciones" name="observaciones" rows="4"
+                      placeholder="Estado general del vehiculo, danos visibles, nivel de combustible, etc.">{{ mantenimiento.observaciones_recepcion or '' }}</textarea>
+          </div>
+          <div class="col-12">
+            <label for="fotos" class="form-label">Fotografias del vehiculo</label>
+            <input type="file" class="form-control" id="fotos" name="fotos" accept="image/*" multiple>
+          </div>
+        </div>
+
+        {% set evidencias_recepcion = mantenimiento.evidencias|selectattr('etapa', 'equalto', 'recepcion')|list %}
+        {% if evidencias_recepcion %}
+          <div class="mk-galeria mb-3">
+            {% for evidencia in evidencias_recepcion %}
+              <img src="{{ url_for('static', filename='img/uploads/' ~ evidencia.nombre_archivo) }}" alt="Evidencia de recepcion">
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-mk-rojo">
+          <i class="bi bi-save"></i> Guardar recepcion
+        </button>
+        {% if mantenimiento.fecha_recepcion %}
+          <a href="{{ url_for('mantenimiento.seguimiento', mantenimiento_id=mantenimiento.id) }}" class="btn btn-mk-outline">
+            Continuar <i class="bi bi-arrow-right"></i>
+          </a>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="mk-card">
+      <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Datos del cliente</h6>
+      <div class="mb-2"><i class="bi bi-person"></i> {{ cliente.nombre_completo }}</div>
+      <div class="mb-2"><i class="bi bi-telephone"></i> {{ cliente.telefono }}</div>
+      <div class="mb-2"><i class="bi bi-envelope"></i> {{ cliente.correo }}</div>
+      <hr>
+      <h6 class="text-uppercase text-muted mb-3" style="font-size:.78rem;">Cita original</h6>
+      <div class="mb-2"><i class="bi bi-tag"></i> {{ cita.tipo_mantenimiento }}</div>
+      <div class="mb-2"><i class="bi bi-calendar-event"></i> {{ cita.fecha.strftime('%d/%m/%Y') }} - {{ cita.hora }}</div>
+      {% if cita.observaciones %}
+        <div class="text-muted small">{{ cita.observaciones }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

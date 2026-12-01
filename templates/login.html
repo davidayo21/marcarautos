@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesion - MARCARAUTO{% endblock %}
+
+{% block contenido %}
+<div class="login-pagina">
+  <div class="login-tarjeta">
+    <div class="login-logo">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="MARCARAUTO" width="72" height="72" class="rounded-circle">
+      <span class="mk-marca">MARCAR<span class="mk-acento">AUTO</span></span>
+    </div>
+    <p class="login-subtitulo">Ingrese sus credenciales para continuar</p>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" data-mk-loader="true" novalidate>
+      <div class="mb-3">
+        <label for="username" class="form-label">Usuario</label>
+        <input type="text" class="form-control" id="username" name="username" value="{{ username or '' }}" required autofocus>
+      </div>
+      <div class="mb-4">
+        <label for="password" class="form-label">Contraseña</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-mk-rojo w-100">
+        <i class="bi bi-box-arrow-in-right"></i> Ingresar
+      </button>
+    </form>
+
+    <div class="credenciales-demo">
+      <strong>Credenciales de demostracion</strong><br>
+      Cliente &nbsp;→&nbsp; usuario: <code>user</code> / contraseña: <code>123</code><br>
+      Tecnico &nbsp;→&nbsp; usuario: <code>admin</code> / contraseña: <code>123</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -b cookies_cliente.txt -c cookies_cliente.txt -L -o resp_cita.html -w 'status:%{http_code}\\\\n' --data-urlencode nombre=Cliente --data-urlencode apellido=Demo --data-urlencode telefono=593987654321 --data-urlencode correo=cliente.demo@marcarauto.com --data-urlencode marca=Chevrolet --data-urlencode modelo=Sail --data-urlencode anio=2021 --data-urlencode placa=ABC-1234 --data-urlencode kilometraje=10000 --data-urlencode 'tipo_mantenimiento=Cambio de aceite y filtros' --data-urlencode fecha=2026-07-15 --data-urlencode hora=09:00 --data-urlencode 'observaciones=Prueba automatizada' http://127.0.0.1:5000/cliente/citas)",
+      "Bash(curl -s -b cookies_tecnico.txt -o resp_citas_tecnico.html -w \"status:%{http_code}\\\\n\" http://127.0.0.1:5000/tecnico/citas)",
+      "Bash(curl -s -b cookies_tecnico.txt -c cookies_tecnico.txt -L -o resp_recepcion.html -w 'status:%{http_code} url:%{url_effective}\\\\n' http://127.0.0.1:5000/tecnico/citas/1/abrir)",
+      "Bash(curl -s -b cookies_tecnico.txt -c cookies_tecnico.txt -L -o resp_recepcion2.html -w 'status:%{http_code} url:%{url_effective}\\\\n' --data-urlencode fecha=2026-07-15 --data-urlencode hora=09:15 --data-urlencode kilometraje=10000 --data-urlencode 'observaciones=Vehiculo en buen estado' http://127.0.0.1:5000/tecnico/mantenimiento/1/recepcion)",
+      "Bash(curl -s -b cookies_tecnico.txt -c cookies_tecnico.txt -L -o resp_repuesto.html -w 'status:%{http_code} url:%{url_effective}\\\\n' --data-urlencode 'nombre=Bobina de encendido' --data-urlencode cantidad=1 --data-urlencode precio=120 --data-urlencode 'observaciones=Se detecto falla durante inspeccion' http://127.0.0.1:5000/tecnico/mantenimiento/1/repuestos/agregar)",
+      "Bash(curl -s -b cookies_tecnico.txt -o /dev/null -D - http://127.0.0.1:5000/tecnico/mantenimiento/1/repuestos/1/cotizar)",
+      "Bash(curl -s -b cookies_tecnico.txt http://127.0.0.1:5000/tecnico/mantenimiento/1/seguimiento)",
+      "Bash(curl -s -b cookies_tecnico.txt -c cookies_tecnico.txt -L -o resp_finalizar.html -w 'status:%{http_code} url:%{url_effective}\\\\n' -X POST http://127.0.0.1:5000/tecnico/mantenimiento/1/finalizar)",
+      "Bash(curl -s -b cookies_tecnico.txt -o /dev/null -D - http://127.0.0.1:5000/tecnico/mantenimiento/1/notificar-entrega)",
+      "Bash(curl -s -b cookies_tecnico.txt -c cookies_tecnico.txt -D - -X POST http://127.0.0.1:5000/tecnico/mantenimiento/1/finalizar -o /tmp/step1.html)",
+      "Bash(curl -s -b cookies_tecnico.txt -D - http://127.0.0.1:5000/tecnico/mantenimiento/1/entrega -o /tmp/step2.html)",
+      "Read(//tmp/**)",
+      "Bash(cp /tmp/logo_test.jpg \"/c/Users/Lenovo/Desktop/PROYECTO/static/img/logo.png\" *)"
+    ],
+    "additionalDirectories": [
+      "\\tmp"
+    ]
+  }
+}
